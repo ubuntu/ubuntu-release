@@ -1,0 +1,178 @@
+milestone:
+  name: Snapshot 2
+  # Spelled out even though cdimage's etc/config already defaults to it
+  # (DIST="${DIST:-tenacious}" since 48b2425e "Welcome Tenacious!"): the
+  # commands then say which series they publish instead of relying on whatever
+  # the deployed default is.
+  dist: tenacious
+  # Nest milestones under a 'release/' parent so they land at
+  # <project>/releases/tenacious/release/snapshot-2/, next to snapshot-1/
+  # (matching the standard releases/<series>/release/ layout) instead of
+  # directly under releases/tenacious/. The 'release/' prefix is consumed as
+  # the publish 'status' (the trailing arg to publish-release), which becomes
+  # the target directory; see cdimage FullReleasePublisher.target_dir.
+  #
+  # The leaf ('snapshot-2') is also the filename tag, so images publish as
+  # e.g. kubuntu-27.04-snapshot2-desktop-amd64.iso. Only an exact 'release'
+  # leaf is untagged; see publish_release_prefixes().
+  slug: release/snapshot-2
+
+# 33 artifacts have a serial. 4 have never built for tenacious and have an
+# empty serial, which publish-image-set skips: ubuntu desktop riscv64 and the
+# three arm64+raspi images (see the comments on each). Same 4 as Snapshot 1.
+#
+# Several desktop serials are older than the daily cron suggests: their
+# builds fail snapd seed validation. Seeded snaps (firefox, thunderbird,
+# firmware-updater, snap-store, ...) need content providers that are not
+# seeded (gnome-core26 and mesa-2604, or gnome-46-2404 and mesa-2404), or a
+# snap's core24 base. Nothing newer has published for ubuntu amd64/amd64v3
+# since 20261203, xubuntu and mate since 20261204, lubuntu and cinnamon since
+# 20261207; kubuntu, budgie and ubuntu arm64 broke the same way on 20261217.
+# Those entries use the last build that succeeded.
+#
+# OVERSIZED (not blocking): ubuntu amd64 and amd64v3, edubuntu, kubuntu,
+# lubuntu, unity, xubuntu. Kylin and Studio have dropped off since Snapshot 1.
+images:
+  edubuntu-amd64:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64' for-project edubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # No tenacious build: edubuntu/tenacious/daily-preinstalled/ does not exist.
+  # Still failing in the pi-gadget step on 20261217 with "cp: cannot stat
+  # 'configs/tenacious-arm64-desktop/*'" (gadget not opened for tenacious).
+  edubuntu-arm64+raspi:
+    serial:
+    publishing_command: ARCHES='arm64+raspi' for-project edubuntu publish-release daily-preinstalled SERIAL preinstalled-desktop named MILESTONE_SLUG
+  # 20261217 and its 20261217.1 respin failed seed validation.
+  kubuntu-amd64:
+    serial: "20261216"
+    publishing_command: ARCHES='amd64' for-project kubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # Last good build: nothing newer has published. 20261208 failed seed
+  # validation, 20261217 unmet dependencies (cloud-init, linux-generic
+  # 7.3.0-9.9).
+  lubuntu-amd64:
+    serial: "20261207"
+    publishing_command: ARCHES='amd64' for-project lubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # Last good build: nothing newer has published for amd64 and amd64v3. Every
+  # newer daily-live directory carries 20261203's images, and 'current' still
+  # points at them. The failures are in the live-system seed hook: snaps added
+  # without their core24 base (20261204, 20261216), firefox content providers
+  # missing (20261217).
+  ubuntu-desktop-amd64:
+    serial: "20261203"
+    publishing_command: ARCHES='amd64' for-project ubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  ubuntu-desktop-amd64v3:
+    serial: "20261203"
+    publishing_command: ARCHES='amd64v3' for-project ubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # 20261217 failed seed validation (firefox).
+  ubuntu-desktop-arm64:
+    serial: "20261216"
+    publishing_command: ARCHES='arm64' for-project ubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # No tenacious build: ubuntu/tenacious/daily-preinstalled/ does not exist.
+  # 20261217 hit the same pi-gadget failure as edubuntu (no
+  # configs/tenacious-arm64-desktop).
+  ubuntu-desktop-arm64+raspi:
+    serial:
+    publishing_command: ARCHES='arm64+raspi' for-project ubuntu publish-release daily-preinstalled SERIAL preinstalled-desktop named MILESTONE_SLUG
+  # No tenacious build: none of the 24 completed riscv64 builds on Launchpad
+  # has succeeded, and the one requested on 2026-12-10 (build 1083575) is still
+  # waiting for a builder. Until it runs, Launchpad rejects each new riscv64
+  # request as identical to a pending build, so the dailies skip riscv64.
+  ubuntu-desktop-riscv64:
+    serial:
+    publishing_command: ARCHES='riscv64' for-project ubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  ubuntu-mini-iso-amd64:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64' for-project ubuntu-mini-iso publish-release daily-live SERIAL mini-iso named MILESTONE_SLUG
+  # ubuntu-base riscv64 last built for the 20261202 run (that build waited for
+  # a riscv64 builder until 2026-12-09); the one requested on 2026-12-10
+  # (build 1083538) is still waiting, and every newer directory carries
+  # 20261202's image. So unlike Snapshot 1, it can't share the other arches'
+  # command.
+  ubuntu-base:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64 arm64 armhf ppc64el s390x' for-project ubuntu-base publish-release daily SERIAL base named MILESTONE_SLUG
+  ubuntu-base-riscv64:
+    serial: "20261202"
+    publishing_command: ARCHES='riscv64' for-project ubuntu-base publish-release daily SERIAL base named MILESTONE_SLUG
+  ubuntu-budgie:
+    serial: "20261216"
+    publishing_command: ARCHES='amd64' for-project ubuntu-budgie publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # Last good build: nothing newer has published. 20261208 and 20261214 failed
+  # seed validation, 20261217 a snap download.
+  ubuntu-cinnamon:
+    serial: "20261207"
+    publishing_command: ARCHES='amd64' for-project ubuntucinnamon publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # 20261216 failed fetching archive indexes (mirror sync in progress). The
+  # 20261217 build runs at 20:24 UTC.
+  ubuntu-kylin:
+    serial: "20261215"
+    publishing_command: ARCHES='amd64' for-project ubuntukylin publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # Last good build: nothing newer has published. 20261205, 20261212 and
+  # 20261217 all failed seed validation.
+  ubuntu-mate:
+    serial: "20261204"
+    publishing_command: ARCHES='amd64' for-project ubuntu-mate publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  ubuntu-server-preinstalled-amd64:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64' for-project ubuntu publish-release ubuntu-server/daily-preinstalled SERIAL preinstalled-server named MILESTONE_SLUG
+  ubuntu-server-preinstalled-arm64:
+    serial: "20261217"
+    publishing_command: ARCHES='arm64' for-project ubuntu publish-release ubuntu-server/daily-preinstalled SERIAL preinstalled-server named MILESTONE_SLUG
+  # No tenacious build: no daily-preinstalled SHA256SUMS lists an arm64+raspi
+  # image. 20261217 failed in the pi-gadget step (no
+  # configs/tenacious-arm64-server).
+  ubuntu-server-preinstalled-arm64+raspi:
+    serial:
+    publishing_command: ARCHES='arm64+raspi' for-project ubuntu publish-release ubuntu-server/daily-preinstalled SERIAL preinstalled-server named MILESTONE_SLUG
+  ubuntu-server-preinstalled-riscv64:
+    serial: "20261217"
+    publishing_command: ARCHES='riscv64' for-project ubuntu publish-release ubuntu-server/daily-preinstalled SERIAL preinstalled-server named MILESTONE_SLUG
+  # live-server: 20261216 except arm64, whose 20261216 image is a carry-over of
+  # 20261215's. amd64 and arm64+largemem 20261216 are only in 'pending':
+  # 'current' (passed automatic testing) still holds 20261214 for both.
+  # A 20261217 set has built on Launchpad for five arches and publishes once
+  # riscv64 (build 1089333, building since 09:28 UTC) finishes.
+  ubuntu-server-live-amd64:
+    serial: "20261216"
+    publishing_command: ARCHES='amd64' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-server-live-arm64:
+    serial: "20261215"
+    publishing_command: ARCHES='arm64' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-server-live-arm64+largemem:
+    serial: "20261216"
+    publishing_command: ARCHES='arm64+largemem' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-server-live-ppc64el:
+    serial: "20261216"
+    publishing_command: ARCHES='ppc64el' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-server-live-riscv64:
+    serial: "20261216"
+    publishing_command: ARCHES='riscv64' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-server-live-s390x:
+    serial: "20261216"
+    publishing_command: ARCHES='s390x' for-project ubuntu publish-release ubuntu-server/daily-live SERIAL live-server named MILESTONE_SLUG
+  ubuntu-studio:
+    serial: "20261216"
+    publishing_command: ARCHES='amd64' for-project ubuntustudio publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  # Last good build and the only retained directory: the same image Snapshot 1
+  # shipped. Builds still fail on unmet dependencies (linux-generic
+  # 7.3.0-9.9).
+  ubuntu-unity:
+    serial: "20261118"
+    publishing_command: ARCHES='amd64' for-project ubuntu-unity publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  ubuntu-wsl-amd64:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64' for-project ubuntu publish-release ubuntu-wsl/daily-live SERIAL wsl named MILESTONE_SLUG
+  ubuntu-wsl-arm64:
+    serial: "20261217"
+    publishing_command: ARCHES='arm64' for-project ubuntu publish-release ubuntu-wsl/daily-live SERIAL wsl named MILESTONE_SLUG
+  # Last good build: nothing newer has published. 20261205, 20261212 and
+  # 20261217 all failed seed validation.
+  xubuntu:
+    serial: "20261204"
+    publishing_command: ARCHES='amd64' for-project xubuntu publish-release daily-live SERIAL desktop named MILESTONE_SLUG
+  xubuntu-minimal-amd64:
+    serial: "20261217"
+    publishing_command: ARCHES='amd64' for-project xubuntu publish-release daily-minimal SERIAL minimal named MILESTONE_SLUG
+  xubuntu-minimal-riscv64:
+    serial: "20261217"
+    publishing_command: ARCHES='riscv64' for-project xubuntu publish-release daily-minimal SERIAL minimal named MILESTONE_SLUG
